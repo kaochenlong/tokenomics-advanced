@@ -1,0 +1,4 @@
+{"type":"user.message","data":{}}
+{"type":"session.usage_record","data":{"usage":{"model":"gpt-6.2-sol","inputTokens":18213,"cacheReadTokens":0,"cacheWriteTokens":18210,"outputTokens":5,"aiCreditsStatus":"complete","copilotUsage":{"totalNanoAiu":4558100000}}}}
+{"type":"user.message","data":{}}
+{"type":"session.usage_record","data":{"usage":{"model":"gpt-6.2-sol","inputTokens":18258,"cacheReadTokens":18210,"cacheWriteTokens":45,"outputTokens":5,"aiCreditsStatus":"complete","copilotUsage":{"totalNanoAiu":198950000}}}}

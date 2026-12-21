@@ -21,6 +21,7 @@ const files = {
   '.': ['package.json', 'README.md'],
   '.github': ['copilot-instructions.md'],
   prompts: ['task.txt', 'find-credits.txt'],
+  tools: ['usage.js', 'ok.jsonl'],
   logs: ['usage-2026-09.log'],
   reports: ['ai-usage-2026-09.csv', 'retry.json'],
   scripts: [
