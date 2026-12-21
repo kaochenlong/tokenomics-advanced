@@ -1,67 +1,72 @@
-// usage-report.js
-//
-// 讀團隊的 AI 用量報表，依人彙總 credits、用了哪些模型、快取命中率。
-//
-// reports/ai-usage-2026-09.csv 是練習用的假資料。欄位名稱照 GitHub 帳務報表頁的
-// AI usage report，只留下這個練習用得到的幾欄：
+// 範本專用的簡化 CSV。各列是多次一般級距請求的彙總，input 不含 cache_read、cache_write。
 // https://docs.github.com/en/billing/reference/billing-reports
-// 這份假資料把 input 當成沒命中快取的部分，cache_read、cache_write 另外列。
-//
-// credits 用 credits.js 的定價重算，Auto 的九折沒有算進去。
-//
-// 用法：node scripts/usage-report.js [csv 路徑]
-
+// https://docs.github.com/en/copilot/concepts/billing-and-usage/organizations-and-enterprises/billing
 import { readFileSync } from 'node:fs';
 import { credits } from './credits.js';
 
-const FILE = process.argv[2] || 'reports/ai-usage-2026-09.csv';
-
-// Copilot Business 每個席次每月含 1,900 AI credits，整個帳務單位共用
-// https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-organizations-and-enterprises
-const SEATS = 10;
-const INCLUDED_PER_SEAT = 1900;
-
-const [header, ...lines] = readFileSync(FILE, 'utf8').trim().split(/\r?\n/);
-const cols = header.split(',');
-const rows = lines.map((line) => {
-  const v = line.split(',');
-  const r = Object.fromEntries(cols.map((c, i) => [c, v[i]]));
-  for (const k of ['input', 'output', 'cache_read', 'cache_write']) r[k] = Number(r[k]);
-  return r;
-});
+const detail = process.argv[2] === '--user';
+const file = (!detail && process.argv[2]) || 'reports/ai-usage-2026-09.csv';
+const seats = 10;
+const pool = seats * 1900;
+const [header, ...rows] = readFileSync(file, 'utf8').trim().split(/\r?\n/);
+if (header !== 'date,username,model,input,output,cache_read,cache_write' || !rows.length) {
+  throw new Error('請使用範本的七欄格式，至少要有一筆資料');
+}
 
 const users = new Map();
-for (const r of rows) {
-  const u = users.get(r.username) || { credits: 0, read: 0, allInput: 0, out: 0, models: {} };
-  const c = credits(r.model, { input: r.input, cached: r.cache_read, cacheWrite: r.cache_write, output: r.output });
-  u.credits += c;
-  u.read += r.cache_read;
-  u.allInput += r.input + r.cache_read + r.cache_write;
-  u.out += credits(r.model, { output: r.output });
-  u.models[r.model] = (u.models[r.model] || 0) + c;
-  users.set(r.username, u);
+const totals = { input: 0, cached: 0, cacheWrite: 0, output: 0 };
+for (const [i, line] of rows.entries()) {
+  const [date, name, model, ...counts] = line.split(',');
+  if (!date || !name?.trim() || counts.length !== 4 || counts.some(n => !/^\d+$/.test(n))) {
+    throw new Error('第 ' + (i + 2) + ' 行資料不完整或 token 格式錯誤');
+  }
+  const [input, output, cached, cacheWrite] = counts.map(Number);
+  const usage = { input, cached, cacheWrite, output };
+  const cost = credits(model, usage, 'default');
+  if (detail && name === process.argv[3]) {
+    for (const key of Object.keys(totals)) totals[key] += usage[key];
+  }
+  const u = users.get(name) ?? { cost: 0, sent: 0, read: 0, written: 0, writeCost: 0, models: new Map() };
+  u.cost += cost;
+  u.sent += input + cached + cacheWrite;
+  u.read += cached;
+  u.written += cacheWrite;
+  u.writeCost += credits(model, { cacheWrite }, 'default');
+  u.models.set(model, (u.models.get(model) ?? 0) + cost);
+  users.set(name, u);
 }
 
-const sorted = [...users.entries()].sort((a, b) => b[1].credits - a[1].credits);
-const total = sorted.reduce((s, [, u]) => s + u.credits, 0);
-const pool = SEATS * INCLUDED_PER_SEAT;
-
-console.log('報表：' + FILE + '（' + rows.length + ' 列）');
-console.log('');
-console.log('  使用者   credits   快取命中率   花在哪個模型');
-for (const [name, u] of sorted) {
-  const mix = Object.entries(u.models)
-    .sort((a, b) => b[1] - a[1])
-    .map(([m, c]) => m + ' ' + Math.round((c / u.credits) * 100) + '%')
-    .join('、');
-  console.log(
-    '  ' + name.padEnd(7) +
-    Math.round(u.credits).toLocaleString('en-US').padStart(8) +
-    (Math.round((u.read / u.allInput) * 100) + '%').padStart(11) +
-    '     ' + mix
-  );
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const share = (n, d) => d ? Math.round(n / d * 100) + '%' : '無資料';
+if (detail) {
+  const name = process.argv[3];
+  const u = users.get(name);
+  if (!u) {
+    console.error('查不到這個帳號，範例用法：node scripts/usage-report.js --user dev07');
+    process.exitCode = 1;
+  } else {
+    console.log(name + ' 一般輸入 ' + fmt(totals.input) + '，命中 ' + fmt(totals.cached) +
+      '，寫入 ' + fmt(totals.cacheWrite) + '，輸出 ' + fmt(totals.output));
+    console.log('輸入合計 ' + fmt(u.sent) + '，命中率 ' + share(u.read, u.sent));
+    console.log('寫入費 ' + u.writeCost.toFixed(2) + ' / 總費用 ' + u.cost.toFixed(2) +
+      ' credits（' + share(u.writeCost, u.cost) + '）');
+    if (process.argv[4]) {
+      const model = process.argv[4];
+      console.log('假設各欄用量不變，全部改用 ' + model + '：' +
+        credits(model, totals, 'default').toFixed(2) + ' credits');
+    }
+  }
+} else {
+  const sorted = [...users].sort((a, b) => b[1].cost - a[1].cost);
+  const total = sorted.reduce((s, [, u]) => s + u.cost, 0);
+  console.log(file + '（' + rows.length + ' 列，按一般級距試算）');
+  console.log('帳號    credits    輸入命中率    寫入 token    各模型佔費用比例');
+  for (const [name, u] of sorted) {
+    const mix = [...u.models].sort((a, b) => b[1] - a[1])
+      .map(([m, c]) => m + ' ' + share(c, u.cost)).join('、');
+    console.log(name.padEnd(7) + fmt(u.cost).padStart(8) + share(u.read, u.sent).padStart(12) +
+      fmt(u.written).padStart(16) + '    ' + mix);
+  }
+  console.log('合計 ' + fmt(total) + ' credits，假設 ' + seats + ' 個 Business 席次共用 ' + fmt(pool) +
+    '，' + (total > pool ? '超出 ' : '還剩 ') + fmt(Math.abs(pool - total)) + ' credits');
 }
-console.log('');
-console.log('  合計 ' + Math.round(total).toLocaleString('en-US') + ' credits，' +
-  SEATS + ' 個席次共用 ' + pool.toLocaleString('en-US') + ' credits，' +
-  (total > pool ? '超出 ' + Math.round(total - pool).toLocaleString('en-US') + ' credits（約 ' + ((total - pool) / 100).toFixed(0) + ' 美金）' : '還剩 ' + Math.round(pool - total).toLocaleString('en-US')));

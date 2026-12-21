@@ -1,44 +1,32 @@
-// cache-breakeven.js
-//
-// 算快取要命中幾次才回本。
-//
-// 這門課用的三個模型，快取寫入都是 input 的 1.25 倍；
-// 命中價 GPT-6 Luna 跟 GPT-6 Astra 是 input 的 0.1 倍，GPT-6.1 Sol 是 0.05 倍。
-// 來源：https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
-//
-// 純算術，直接 node 執行。
+// node scripts/cache-breakeven.js [開頭 token 數] [模型] [命中比例]
+// 假設第一次整段寫入。之後命中的部分付讀取價，其餘重新寫入。
+import { credits, LIMIT, SOL } from './credits.js';
 
-const CACHED_TOKENS = 10000;            // 被快取的那段前綴多大
-const INPUT_PRICE = 2.00 / 1_000_000;   // 以 GPT-6.1 Sol 的 input 單價計
-
-const WRITE_MULT = 1.25;  // 寫入倍數
-const READ_MULT = 0.05;   // 命中倍數（GPT-6.1 Sol）
-
-function noCache(n) {
-  return n * CACHED_TOKENS * INPUT_PRICE;
+const [size = '10000', model = SOL, hit = '1'] = process.argv.slice(2);
+const tokens = Number(size);
+const rate = Number(hit);
+if (!/^\d+$/.test(size) || tokens < 1 || tokens > LIMIT ||
+    !hit.trim() || !(rate >= 0 && rate <= 1)) {
+  throw new Error('開頭長度要在 1 到 ' + LIMIT + ' 之間，命中比例要在 0 到 1 之間');
 }
 
-function withCache(n) {
-  if (n <= 0) return 0;
-  return CACHED_TOKENS * INPUT_PRICE * (WRITE_MULT + (n - 1) * READ_MULT);
-}
-
-function breakeven() {
-  for (let n = 1; n <= 100; n++) {
-    if (withCache(n) < noCache(n)) return n;
-  }
-  return null;
-}
-
-function credits(usd) {
-  return (usd * 100).toFixed(4) + ' credits';
-}
-
-console.log('快取內容：' + CACHED_TOKENS + ' token，單價以 GPT-6.1 Sol 的 input 計');
-console.log('');
-console.log('用到第幾次   不快取            有快取');
+const read = Math.round(tokens * rate);
+const plain = credits(model, { input: tokens });
+const first = credits(model, { cacheWrite: tokens });
+const next = credits(model, { cached: read, cacheWrite: tokens - read });
+const cost = n => first + (n - 1) * next;
+console.log(model + '，開頭 ' + tokens + ' token，後續每次命中 ' + read + ' token');
+console.log('請求累計    不快取    有快取（credits）');
 for (let n = 1; n <= 4; n++) {
-  console.log('  ' + String(n).padEnd(11) + credits(noCache(n)).padEnd(18) + credits(withCache(n)));
+  console.log(String(n).padStart(4) + (n * plain).toFixed(4).padStart(14) + cost(n).toFixed(4).padStart(10));
 }
-console.log('');
-console.log('回本次數（快取總成本首次低於不快取）：第 ' + breakeven() + ' 次');
+
+// 以 0.0000001 credit 為單位，避免浮點誤差。剛好相等還不算比較便宜。
+const units = c => Math.round(c * 10_000_000);
+const saving = units(plain) - units(next);
+if (saving <= 0) {
+  console.log('照這個命中比例，總成本不會比不快取低。');
+} else {
+  const n = 2 + Math.floor((units(first) - units(plain)) / saving);
+  console.log('累計成本第一次比較低是第 ' + n + ' 次請求。');
+}

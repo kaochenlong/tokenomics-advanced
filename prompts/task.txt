@@ -1,5 +1,5 @@
-幫 scripts/credits.js 加一個命令列介面 scripts/credits-cli.js，
-用法是 node scripts/credits-cli.js <model> --input <n> --output <n>，
-印出 credits（小數三位）。在 test/ 目錄用 node:test 補測試，
-至少測 gpt-6-luna 的 input 12000 / output 800 要印 0.160。
-做完跑 npm test 確認通過。
+在這個專案加一支命令列工具 scripts/credits-cli.js，使用 scripts/credits.js 匯出的 credits 函式。
+用法是 node scripts/credits-cli.js <model> --input <n> --output <n>，兩個數量都是非負整數，0 也可以。
+成功時只印出 credits，固定小數三位。模型不在定價表裡時，把錯誤訊息寫到 stderr，用非零狀態碼結束。
+用 node:test 在 test/credits-cli.test.js 補測試，實際執行命令列工具，至少驗證 gpt-6-luna 的 input 12000、output 800 會印出 0.160。
+只新增這兩個檔案，不改其他檔案。做完跑 npm test。

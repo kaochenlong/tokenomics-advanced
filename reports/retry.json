@@ -1,0 +1,18 @@
+{
+  "A": {
+    "label": "原本的做法（假設）",
+    "runs": [
+      { "credits": 6, "pass": true },
+      { "credits": 6, "pass": true },
+      { "credits": 6, "pass": true }
+    ]
+  },
+  "B": {
+    "label": "換模型（假設）",
+    "runs": [
+      { "credits": 4, "pass": true },
+      { "credits": 4, "pass": false },
+      { "credits": 4, "pass": false }
+    ]
+  }
+}

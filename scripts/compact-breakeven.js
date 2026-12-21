@@ -1,38 +1,30 @@
-// compact-breakeven.js
-//
-// 算 compact 要再跑幾輪才回本。
-//
-// compact 本身是一次模型呼叫：把整段對話送進去請模型寫摘要，
-// 這筆要付 input 加 output。之後每一輪重送的歷史變短，才開始省。
-// 這支算：摘要費要靠幾輪的差額才攤平？
-// 這裡假設 compact 那一次送進去的對話全部照全價算，沒有命中快取。
-// 如果有命中，摘要費會少很多，用實測的 credits 為準。
-//
-// 純算術，直接 node 執行。把 HISTORY_TOKENS 換成你 compact 前量到的對話大小。
+// node scripts/compact-breakeven.js [歷史] [摘要] [cached|input] [實測摘要費 credits]
+// 只比較同一級距、其餘 token 都相同的請求。預設摘要費用一般輸入和輸出試算。
+import { credits, LIMIT, SOL } from './credits.js';
 
-const HISTORY_TOKENS = 30000;   // compact 前對話歷史的大小
-const SUMMARY_TOKENS = 800;     // compact 後摘要的大小（自己量，這只是預設值）
-
-// 以 GPT-6.1 Sol 計，每 1M token 美金。查證日期 2026-10-14。
-const INPUT_PRICE = 2.00 / 1_000_000;
-const OUTPUT_PRICE = 10.00 / 1_000_000;
-
-// 連續對話的歷史通常走快取價（GPT-6.1 Sol 是 input 的 0.05 倍）。
-// 想看快取沒命中的情況，把這個改成 1.0。
-const CACHE_READ_MULT = 0.05;
-
-const compactCost = HISTORY_TOKENS * INPUT_PRICE + SUMMARY_TOKENS * OUTPUT_PRICE;
-const savedPerTurn = (HISTORY_TOKENS - SUMMARY_TOKENS) * INPUT_PRICE * CACHE_READ_MULT;
-const turns = Math.ceil(compactCost / savedPerTurn);
-
-function credits(usd) {
-  return (usd * 100).toFixed(4) + ' credits';
+const [before = '30000', after = '800', kind = 'cached', measured] = process.argv.slice(2);
+const history = Number(before);
+const summary = Number(after);
+if (![before, after].every(x => /^\d+$/.test(x) && Number(x) <= LIMIT) ||
+    !['cached', 'input'].includes(kind)) {
+  throw new Error('歷史跟摘要用 0 到 ' + LIMIT + ' 的整數，計價方式用 cached 或 input');
+}
+const fee = measured === undefined
+  ? credits(SOL, { input: history, output: summary })
+  : Number(measured);
+if (!Number.isFinite(fee) || fee < 0 || measured?.trim() === '') {
+  throw new Error('摘要費要填非負的 credits');
 }
 
-console.log('對話歷史 ' + HISTORY_TOKENS + ' token，compact 後剩 ' + SUMMARY_TOKENS + ' token');
-console.log('歷史走快取價 ' + CACHE_READ_MULT + 'x');
-console.log('');
-console.log('一次 compact 的摘要費：' + credits(compactCost));
-console.log('compact 後每輪省下：  ' + credits(savedPerTurn));
-console.log('');
-console.log('要再跑約 ' + turns + ' 輪，才把摘要費賺回來');
+// 用這份定價表最小的計費單位計算，避免剛好整除時多算一次。
+const units = n => Math.round(n * 10_000_000);
+const saved = units(credits(SOL, { [kind]: history })) - units(credits(SOL, { [kind]: summary }));
+console.log(SOL + '，歷史 ' + history + ' → ' + summary + ' token，後續按 ' + kind + ' 計價');
+console.log((measured === undefined ? '試算摘要費 ' : '指定摘要費 ') + fee.toFixed(4) + ' credits');
+if (saved <= 0) {
+  console.log('歷史沒有變短，後續請求省不到這筆錢。');
+} else {
+  const count = Math.ceil(units(fee) / saved);
+  console.log('每次模型請求省 ' + (saved / 10_000_000).toFixed(4) + ' credits');
+  console.log('再送 ' + count + ' 次模型請求，省下的錢才夠付摘要費。');
+}

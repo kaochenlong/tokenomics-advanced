@@ -1,0 +1,20 @@
+{
+  "A": {
+    "label": "原本的規則",
+    "runs": [
+      { "credits": null, "pass": null, "input": null, "cached": null, "cacheWrite": null, "output": null, "requests": null, "tools": null }
+    ]
+  },
+  "B": {
+    "label": "加一行簡短規則",
+    "runs": [
+      { "credits": null, "pass": null, "input": null, "cached": null, "cacheWrite": null, "output": null, "requests": null, "tools": null }
+    ]
+  },
+  "C": {
+    "label": "明確指定 caveman 回覆 Skill",
+    "runs": [
+      { "credits": null, "pass": null, "input": null, "cached": null, "cacheWrite": null, "output": null, "requests": null, "tools": null }
+    ]
+  }
+}
