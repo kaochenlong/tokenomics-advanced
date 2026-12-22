@@ -1,0 +1,47 @@
+{
+  "A": {
+    "label": "原本的規則",
+    "runs": [
+      {
+        "credits": 4.2986,
+        "pass": true,
+        "input": 57182,
+        "cached": 47750,
+        "cacheWrite": 9414,
+        "output": 1464,
+        "requests": 6,
+        "tools": 10
+      }
+    ]
+  },
+  "B": {
+    "label": "加一行簡短規則",
+    "runs": [
+      {
+        "credits": 3.7867,
+        "pass": true,
+        "input": 44117,
+        "cached": 35895,
+        "cacheWrite": 8207,
+        "output": 1373,
+        "requests": 5,
+        "tools": 8
+      }
+    ]
+  },
+  "C": {
+    "label": "明確指定 caveman 回覆 Skill",
+    "runs": [
+      {
+        "credits": 4.09509,
+        "pass": true,
+        "input": 56683,
+        "cached": 47199,
+        "cacheWrite": 9466,
+        "output": 1253,
+        "requests": 6,
+        "tools": 9
+      }
+    ]
+  }
+}

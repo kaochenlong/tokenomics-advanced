@@ -1,4 +1,4 @@
-// GitHub Copilot，2026-12-21。每百萬 token 的美金單價。
+// GitHub Copilot，2026-12-22。每百萬 token 的美金單價。
 // https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
 
 export const PRICING = {
@@ -6,7 +6,7 @@ export const PRICING = {
   'gpt-6.1-terra': { input: 1.00,  cached: 0.05, cacheWrite: 1.25,  output: 5.00 },
   'gpt-6.2-sol':   { input: 2.00,  cached: 0.10, cacheWrite: 2.50,  output: 10.00 },
   'gpt-6.3-astra': { input: 8.00,  cached: 0.40, cacheWrite: 10.00, output: 40.00 },
-  // 2026 年 10 月的實驗和 9 月的模擬報表仍用原本的模型。
+  // 9 月的模擬月報使用的模型。
   'gpt-6.1-sol':   { input: 2.00,  cached: 0.10, cacheWrite: 2.50,  output: 10.00 },
   'gpt-6-astra':   { input: 10.00, cached: 1.00, cacheWrite: 12.50, output: 50.00 },
 };

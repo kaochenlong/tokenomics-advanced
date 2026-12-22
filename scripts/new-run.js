@@ -20,10 +20,10 @@ if (existsSync(join(root, 'scripts/credits-cli.js')) || existsSync(join(root, 't
 const files = {
   '.': ['package.json', 'README.md'],
   '.github': ['copilot-instructions.md'],
-  prompts: ['task.txt', 'find-credits.txt'],
+  prompts: ['task.txt', 'plan.txt', 'find-credits.txt'],
   tools: ['usage.js', 'ok.jsonl'],
   logs: ['usage-2026-09.log'],
-  reports: ['ai-usage-2026-09.csv', 'retry.json'],
+  reports: ['ai-usage-2026-09.csv', 'retry.json', 'ab-cli.json', 'style-cli.json', 'search-cli.json'],
   scripts: [
     'credits.js', 'cache-breakeven.js', 'compact-breakeven.js', 'check-task.js',
     'ab-report.js', 'style-report.js', 'compare.js', 'usage-report.js', 'search-report.js',

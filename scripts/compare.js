@@ -40,7 +40,9 @@ export function summarize(runs) {
 }
 
 function value(x) {
-  return x == null ? '無法計算' : x.toFixed(2);
+  if (x == null) return '無法計算';
+  // 搜尋範例每次不到 0.1 點，多保留幾位小數。
+  return x > 0 && x < 0.1 ? String(Number(x.toFixed(8))) : x.toFixed(2);
 }
 
 function change(base, current) {
@@ -65,7 +67,7 @@ export function report(data, groups) {
   const lines = [];
   for (const x of results) {
     lines.push(x.id + ' ' + x.label);
-    lines.push('  每次 credits ' + x.costs.map(n => n.toFixed(2)).join('、') +
+    lines.push('  每次 credits ' + x.costs.map(value).join('、') +
       '，通過 ' + x.passed + '/' + x.costs.length);
     const spread = x.spread == null ? '' : '，最高減最低 ' + value(x.spread);
     lines.push('  合計 ' + value(x.total) + '，平均 ' + value(x.avg) + spread +
@@ -92,12 +94,12 @@ export function report(data, groups) {
   return lines.join('\n');
 }
 
-export function printReport(groups, example, exampleSource) {
-  const file = process.argv[2];
+export function printReport(groups, defaultFile) {
+  const file = process.argv[2] || defaultFile;
   try {
-    const data = file ? JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, '')) : example;
+    const data = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
     const output = report(data, groups);
-    console.log(file ? '資料來自 ' + file : exampleSource);
+    console.log('資料來自 ' + file);
     console.log(output);
   } catch (error) {
     console.error('無法產生報告：' + error.message);

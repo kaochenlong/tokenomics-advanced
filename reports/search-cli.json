@@ -1,0 +1,24 @@
+{
+  "A": {
+    "label": "搜尋整個專案",
+    "runs": [
+      {
+        "credits": 0.0649585,
+        "pass": true
+      }
+    ]
+  },
+  "B": {
+    "label": "只搜 scripts/",
+    "runs": [
+      {
+        "credits": 0.0424935,
+        "pass": false
+      },
+      {
+        "credits": 0.042764,
+        "pass": true
+      }
+    ]
+  }
+}

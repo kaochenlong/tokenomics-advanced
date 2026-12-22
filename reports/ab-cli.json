@@ -1,0 +1,32 @@
+{
+  "A": {
+    "label": "GPT-6.2 Sol 規劃和實作",
+    "runs": [
+      {
+        "credits": 5.86371,
+        "pass": true,
+        "input": 79667,
+        "cached": 66291,
+        "cacheWrite": 13352,
+        "output": 1858,
+        "requests": 8,
+        "tools": 12
+      }
+    ]
+  },
+  "B": {
+    "label": "GPT-6.2 Sol 規劃、GPT-6 Luna 實作",
+    "runs": [
+      {
+        "credits": 2.3993325,
+        "pass": true,
+        "input": 53360,
+        "cached": 34413,
+        "cacheWrite": 18929,
+        "output": 1918,
+        "requests": 6,
+        "tools": 8
+      }
+    ]
+  }
+}

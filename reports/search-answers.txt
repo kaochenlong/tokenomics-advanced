@@ -1,0 +1,38 @@
+searchAll
+用工作區的文字搜尋工具，在整個專案搜尋 credits，不分大小寫，保留預設的排除設定。從結果找出 scripts/ 目錄下，檔案內容有出現 credits 的 .js 檔。只列相對路徑，每行一個，照檔名排序。不要用終端機，也不要改檔案。
+
+scripts/ab-report.js
+scripts/cache-breakeven.js
+scripts/check-task.js
+scripts/compact-breakeven.js
+scripts/compare.js
+scripts/credits.js
+scripts/search-report.js
+scripts/style-report.js
+scripts/usage-report.js
+
+searchJS
+用工作區的文字搜尋工具，在scripts/ 目錄搜尋 credits，不分大小寫，保留預設的排除設定。從結果找出 scripts/ 目錄下，檔案內容有出現 credits 的 .js 檔。只列相對路徑，每行一個，照檔名排序。不要用終端機，也不要改檔案。
+
+scripts/ab-report.js
+scripts/cache-breakeven.js
+scripts/check-task.js
+scripts/compare.js
+scripts/compact-breakeven.js
+scripts/credits.js
+scripts/search-report.js
+scripts/style-report.js
+scripts/usage-report.js
+
+searchAgain
+用工作區的文字搜尋工具，在scripts/ 目錄搜尋 credits，不分大小寫，保留預設的排除設定。從結果找出 scripts/ 目錄下，檔案內容有出現 credits 的 .js 檔。只列相對路徑，每行一個，照檔名排序。不要用終端機，也不要改檔案。
+
+scripts/ab-report.js
+scripts/cache-breakeven.js
+scripts/check-task.js
+scripts/compact-breakeven.js
+scripts/compare.js
+scripts/credits.js
+scripts/search-report.js
+scripts/style-report.js
+scripts/usage-report.js

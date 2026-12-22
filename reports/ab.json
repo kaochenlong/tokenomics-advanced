@@ -2,13 +2,19 @@
   "A": {
     "label": "GPT-6.2 Sol 規劃和實作",
     "runs": [
-      { "credits": null, "pass": null, "input": null, "cached": null, "cacheWrite": null, "output": null, "requests": null, "tools": null }
+      {
+        "credits": null,
+        "pass": null
+      }
     ]
   },
   "B": {
     "label": "GPT-6.2 Sol 規劃、GPT-6 Luna 實作",
     "runs": [
-      { "credits": null, "pass": null, "input": null, "cached": null, "cacheWrite": null, "output": null, "requests": null, "tools": null }
+      {
+        "credits": null,
+        "pass": null
+      }
     ]
   }
 }

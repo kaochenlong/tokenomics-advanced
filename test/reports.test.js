@@ -63,11 +63,13 @@ test('只有空白表格、欄位拼錯或數字格式不對，不能當成完�
   }
 });
 
-test('舊的 CLI 實驗保留原始數字和量測方式', () => {
-  assert.match(run('ab-report'), /每次通過 -38.5%/);
-  const text = run('style-report');
-  assert.match(text, /貼進規則檔/);
-  assert.match(text, /平均 credits \+2.0%，每次通過 \+2.0%，Output -9.7%/);
+test('課堂實測報告可重算，搜尋重試會改變成本的排名', () => {
+  assert.match(run('ab-report'), /每次通過 -59.1%/);
+  const style = run('style-report');
+  assert.match(style, /Output -14.4%/);
+  const search = run('ab-report', 'reports/search-cli.json');
+  assert.ok(search.includes('每次通過 0.0852575'));
+  assert.ok(search.includes('平均 credits -34.4%，每次通過 +31.2%'));
 });
 
 test('模擬的團隊報表採一般級距，按總 token 加權，最後才四捨五入', () => {

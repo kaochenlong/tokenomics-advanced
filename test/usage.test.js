@@ -44,9 +44,9 @@ function setup(t) {
 test('離線範例能重現兩筆實測，不把快取命中平均分配', t => {
   const r = setup(t).run('--example');
   assert.equal(r.status, 0);
-  assert.match(r.stdout, /第 1 題第 1 筆.*輸入 18213，命中 0，寫入 18210，輸出 5，點數 4.5581/);
-  assert.match(r.stdout, /第 2 題第 1 筆.*輸入 18258，命中 18210，寫入 45，輸出 5，點數 0.19895/);
-  assert.match(r.stdout, /輸入 36471，命中 18210，寫入 18255，輸出 10，點數 4.75705/);
+  assert.match(r.stdout, /第 1 題第 1 筆.*輸入 17491，命中 0，寫入 17488，輸出 5，點數 4.3776/);
+  assert.match(r.stdout, /第 2 題第 1 筆.*輸入 17536，命中 17488，寫入 45，輸出 5，點數 0.19173/);
+  assert.match(r.stdout, /輸入 35027，命中 17488，寫入 17533，輸出 10，點數 4.56933/);
 });
 
 test('只查同一路徑，依最後提問時間排序，可以回頭指定一筆', t => {
@@ -141,6 +141,6 @@ test('課堂副本包含用量程式和離線紀錄，搜尋練習的答案仍�
     return r.stdout;
   }
   run(dir, 'scripts/new-run.js', name);
-  assert.match(run(target, 'tools/usage.js', '--example'), /點數 4.75705/);
+  assert.match(run(target, 'tools/usage.js', '--example'), /點數 4.56933/);
   assert.match(run(target, 'scripts/search-report.js'), /共 9 個/);
 });
