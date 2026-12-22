@@ -26,6 +26,9 @@ test('摘要費的三個情境，用模型請求數計算', () => {
 });
 
 test('能代入量到的摘要費，歷史沒縮短時不做除法', () => {
+  // reports/compact-cli.txt 的摘要費為 6.71023 − 4.17215 點。
+  assert.match(run('compact-breakeven', '9735', '5583', 'cached', '2.53808'), /再送 62 次/);
+  assert.match(run('compact-breakeven', '9735', '5583', 'input', '2.53808'), /再送 4 次/);
   assert.match(run('compact-breakeven', '5000', '800', 'cached', '0.42'), /再送 10 次/);
   assert.match(run('compact-breakeven', '800', '800'), /沒有變短/);
   assert.match(run('compact-breakeven', '500', '800'), /沒有變短/);
