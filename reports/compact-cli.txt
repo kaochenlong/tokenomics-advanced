@@ -1,4 +1,4 @@
-2026-12-22　GitHub Copilot CLI 1.0.128　GPT-6.2 Sol
+GitHub Copilot CLI　GPT-6.2 Sol
 
 同一段對話裡依序送出的內容
 

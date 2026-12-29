@@ -23,7 +23,10 @@ const files = {
   prompts: ['task.txt', 'plan.txt', 'find-credits.txt'],
   tools: ['usage.js', 'ok.jsonl'],
   logs: ['usage-2026-09.log'],
-  reports: ['ai-usage-2026-09.csv', 'retry.json', 'ab-cli.json', 'style-cli.json', 'search-cli.json'],
+  reports: [
+    'ai-usage-2026-09.csv', 'retry.json', 'ab-cli.json', 'style-cli.json', 'search-cli.json',
+    'reply-cli.json', 'monthly-cli.json',
+  ],
   scripts: [
     'credits.js', 'cache-breakeven.js', 'compact-breakeven.js', 'check-task.js',
     'ab-report.js', 'style-report.js', 'compare.js', 'usage-report.js', 'search-report.js',

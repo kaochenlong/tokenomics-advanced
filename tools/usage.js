@@ -128,7 +128,6 @@ function show(session) {
 async function main(args) {
   const [option = ''] = args;
   if (option === '--example' && args.length === 1) {
-    console.log('課堂實測  2026-12-22 Copilot CLI 1.0.128，問兩次「不用讀檔，只回覆 ok」');
     return show(await readSession(new URL('./ok.jsonl', import.meta.url)));
   }
   const list = option === '--list';

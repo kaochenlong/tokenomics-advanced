@@ -1,0 +1,18 @@
+{
+  "A": {
+    "label": "逐組解釋",
+    "runs": [
+      { "credits": 0.2322925, "pass": true, "input": 17764, "cached": 0, "cacheWrite": 17761, "output": 205, "requests": 1, "tools": 0 },
+      { "credits": 0.111245, "pass": true, "input": 17767, "cached": 10590, "cacheWrite": 7174, "output": 219, "requests": 1, "tools": 0 },
+      { "credits": 0.112945, "pass": true, "input": 17763, "cached": 10590, "cacheWrite": 7170, "output": 254, "requests": 1, "tools": 0 }
+    ]
+  },
+  "B": {
+    "label": "只回兩行",
+    "runs": [
+      { "credits": 0.1058825, "pass": true, "input": 17758, "cached": 10590, "cacheWrite": 7165, "output": 114, "requests": 1, "tools": 0 },
+      { "credits": 0.104695, "pass": true, "input": 17759, "cached": 10590, "cacheWrite": 7166, "output": 90, "requests": 1, "tools": 0 },
+      { "credits": 0.1046075, "pass": true, "input": 17760, "cached": 10590, "cacheWrite": 7167, "output": 88, "requests": 1, "tools": 0 }
+    ]
+  }
+}

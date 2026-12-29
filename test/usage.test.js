@@ -143,4 +143,11 @@ test('課堂副本包含用量程式和離線紀錄，搜尋練習的答案仍�
   run(dir, 'scripts/new-run.js', name);
   assert.match(run(target, 'tools/usage.js', '--example'), /點數 4.56933/);
   assert.match(run(target, 'scripts/search-report.js'), /共 9 個/);
+  const reply = run(target, 'scripts/ab-report.js', 'reports/reply-cli.json');
+  assert.match(reply, /每次通過 -31\.0%，Output -56\.9%/);
+  const monthly = run(target, 'scripts/ab-report.js', 'reports/monthly-cli.json');
+  assert.match(monthly, /每次通過 -46\.5%，Output -75\.3%/);
+  for (const report of [reply, monthly]) {
+    assert.equal(report.match(/通過 3\/3/g)?.length, 2);
+  }
 });

@@ -1,0 +1,18 @@
+{
+  "A": {
+    "label": "貼整份月報",
+    "runs": [
+      { "credits": 0.198495, "pass": true, "input": 24031, "cached": 10590, "cacheWrite": 13438, "output": 398, "requests": 1, "tools": 0 },
+      { "credits": 0.2014075, "pass": true, "input": 24036, "cached": 10590, "cacheWrite": 13443, "output": 455, "requests": 1, "tools": 0 },
+      { "credits": 0.199445, "pass": true, "input": 24031, "cached": 10590, "cacheWrite": 13438, "output": 417, "requests": 1, "tools": 0 }
+    ]
+  },
+  "B": {
+    "label": "先在本機加總",
+    "runs": [
+      { "credits": 0.107045, "pass": true, "input": 17867, "cached": 10590, "cacheWrite": 7274, "output": 110, "requests": 1, "tools": 0 },
+      { "credits": 0.1089075, "pass": true, "input": 17872, "cached": 10590, "cacheWrite": 7279, "output": 146, "requests": 1, "tools": 0 },
+      { "credits": 0.1044575, "pass": true, "input": 17868, "cached": 10590, "cacheWrite": 7275, "output": 58, "requests": 1, "tools": 0 }
+    ]
+  }
+}
